@@ -1,3 +1,3 @@
-# Krónikák útja – A három király v1.2.0
+# Krónikák útja – v1.2.1
 
-GitHub Pages: az öt fájlt a repository gyökérkönyvtárába kell feltölteni. A játék indítása után fejezetenként egy indítógomb szükséges. A krónikás automatikusan járja végig a hat állomást, majd felveszi a pecsétet. Gyakorló módban 4,2 másodpercig, dolgozat módban 1 másodpercig látható a válasz visszajelzése. A korábbi helyi mentés és a 18 kérdés változatlan. Visszaállítás: az 1.1.0 csomag fájljainak visszatöltése.
+Öt fájl feltöltése a meglévő GitHub Pages repository gyökérkönyvtárába. Két egyszerűsített kérdés minden szinten, automatikus animált töredékjutalom fejezetenként, osztályzat a képernyőn és CSV-ben. Egész százalékra kerekítve: 85/70/60/40 százalékos alsó határok. Korábbi mentés kompatibilis, dolgozathoz új játék javasolt. Visszaállítás: v1.2.0 ZIP fájljai.

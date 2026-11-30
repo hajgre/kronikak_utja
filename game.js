@@ -14,7 +14,8 @@
   const byId = id => DATA.questions.find(q => q.id === id);
   const questionsPerPage = page => DATA.questions.filter(q => q.page === page).length;
   const chapterTitles = ['I. LAP · TÖRVÉNYEK ÉS REND', 'II. LAP · KORONA ÉS EGYHÁZ', 'III. LAP · HŐSÖK ÉS EMLÉKEK'];
-  const sealSpots = [{page:1,x:620,y:622},{page:2,x:1309,y:622},{page:3,x:1995,y:622}];
+  const gradeFor = p => p >= 85 ? 5 : p >= 70 ? 4 : p >= 60 ? 3 : p >= 40 ? 2 : 1;
+  const rewardDialog = ids("rewardDialog");
   const state = { started: false, mode: 'practice', level: 'normal', code: '', answers: {}, seals: [], x: 125, y: 534, activeId: null, auto: null, muted: true, completed: false };
   const held = new Set();
   const stage = ids('viewport');
@@ -42,7 +43,7 @@
   function advanceChapter() {
     if (!runningChapter || !state.started || isModalOpen()) return;
     const q = DATA.questions.find(q => q.page === runningChapter && !isDone(q));
-    if (q) goToStation(q.id); else goToSeal(runningChapter);
+    if (q) goToStation(q.id); else collectSeal(runningChapter);
   }
   function startChapter() {
     if (!state.started || runningChapter || isModalOpen()) return;
@@ -86,7 +87,7 @@
   function currentPage() { return state.x < 695 ? 1 : state.x < 1385 ? 2 : 3; }
   function allAnswered() { return countAnswered() === DATA.questions.length; }
   function allSeals() { return state.seals.length === 3; }
-  function isModalOpen() { return [startDialog,questionDialog,resultDialog,helpDialog].some(d => d.open); }
+  function isModalOpen() { return [startDialog,questionDialog,resultDialog,helpDialog,rewardDialog].some(d => d.open); }
 
   function showToast(message) {
     const note = ids('movementNote');
@@ -121,7 +122,7 @@
       button.style.left = `${q.x}px`;
       button.style.top = `${q.y}px`;
       button.dataset.qid = q.id;
-      button.setAttribute('aria-label', `${index+1}. krónikatöredék: ${q.title}. Kattints, hogy odasétálj.`);
+      button.setAttribute('aria-label', `${index+1}. feladat: ${q.title}. Automatikusan megnyílik.`);
       const glow = document.createElement('span'); glow.className = 'station-glow';
       const disc = document.createElement('span'); disc.className = 'station-disc'; disc.textContent = '✦';
       const name = document.createElement('span'); name.className = 'station-title'; name.textContent = `${index+1}. ${q.title}`;
@@ -129,31 +130,24 @@
       button.disabled = true;
       stationContainer.append(button);
     });
-    sealSpots.forEach(item => {
-      const button=document.createElement('button');button.type='button';button.className='seal-station';
-      button.style.left=`${item.x}px`;button.style.top=`${item.y}px`;button.dataset.seal=String(item.page);
-      button.setAttribute('aria-label',`${item.page}. királyi pecsét összegyűjtése`);
-      button.innerHTML='<span class="seal-station-disc">✠</span><span class="seal-station-label">KIRÁLYI PECSÉT</span>';
-      button.disabled = true;
-      stationContainer.append(button);
-    });
+
   }
   function renderState() {
     const answered = countAnswered();
-    ids('progressText').textContent = `${answered} / ${DATA.questions.length} töredék`;
+    ids('progressText').textContent = `${answered} / ${DATA.questions.length} feladat`;
     ids('progressFill').style.width = `${answered / DATA.questions.length * 100}%`;
     ids('progressBar').setAttribute('aria-valuenow',String(answered));
     ids('progressBar').setAttribute('aria-valuemax',String(DATA.questions.length));
     const modeName = state.mode === 'exam' ? '⚔ Krónikáspróba' : '✦ Felfedező mód';
     const lvl = { easy:'Kezdő',normal:'Haladó',hard:'Mester' }[state.level];
     ids('modeLabel').textContent = state.started ? `${modeName} · ${lvl}` : 'A krónika még zárva';
-    ids('missionText').textContent = allAnswered() ? (allSeals()?'A három királyi pecsét is a helyén van!':'Mind a 18 töredék a helyén van. A krónikás összegyűjti a pecséteket!') : 'Állítsd helyre a három király krónikáját!';
+    ids('missionText').textContent = allAnswered() ? (allSeals()?'Mindhárom krónikatöredék megszerezve!':'Mind a 18 feladat elkészült!') : 'Állítsd helyre a három király krónikáját!';
     DATA.questions.forEach(q => {
       const node = $(`.station[data-qid="${q.id}"]`);
       node.classList.toggle('done',isDone(q));
       $('.station-disc',node).textContent = isDone(q) ? '✓' : '✦';
       const i = DATA.questions.indexOf(q)+1;
-      node.setAttribute('aria-label', `${i}. krónikatöredék: ${q.title}. ${isDone(q)?'Elkészült.':'Még nincs megoldva.'}`);
+      node.setAttribute('aria-label', `${i}. feladat: ${q.title}. ${isDone(q)?'Elkészült.':'Még nincs megoldva.'}`);
     });
     [1,2,3].forEach(page => {
       const s = ids(`seal-${page}`);
@@ -161,7 +155,7 @@
       const spot = $(`.seal-station[data-seal="${page}"]`);
       if(spot) spot.hidden = collected || answeredForPage(page)!==questionsPerPage(page);
       s.classList.toggle('acquired',collected);
-      s.setAttribute('aria-label',`${page}. pecsét: ${collected?'megszerezve':'még nincs meg'}`);
+      s.setAttribute('aria-label',`${page}. töredék: ${collected?'megszerezve':'még nincs meg'}`);
     });
     updateLocation(); updateChapterButton();
   }
@@ -194,22 +188,20 @@
     const near = Math.hypot(q.x-state.x,q.y-state.y) < 105;
     if (near && Math.hypot(q.x+70-state.x,q.y+64-state.y)<5) { openQuestion(q); return; }
     state.auto = { x:clamp(q.x+70,60,WORLD_W-60), y:clamp(q.y+64,145,WORLD_H-80), id:q.id };
-    showToast('A krónikás útnak indult a kiválasztott töredékhez…');
-  }
-  function goToSeal(page) {
-    if(!state.started || isModalOpen() || state.seals.includes(page)) return;
-    if(answeredForPage(page)!==questionsPerPage(page)){showToast('A pecsét akkor jelenik meg, ha a lap összes töredékét megoldottad.');return;}
-    const spot=sealSpots[page-1];
-    if(Math.hypot(state.x-spot.x,state.y-spot.y)<110){collectSeal(page);return;}
-    state.auto={x:clamp(spot.x+64,60,WORLD_W-60),y:clamp(spot.y+50,150,WORLD_H-75),sealPage:page};
-    showToast('A krónikás a királyi pecsét felé siet…');
+    showToast('A krónikás útnak indult a következő feladathoz…');
   }
   function collectSeal(page) {
     if(state.seals.includes(page) || answeredForPage(page)!==questionsPerPage(page))return;
-    state.seals.push(page);state.seals.sort();save();renderState();sound(790,.28);
-    showToast(`✠ Megszerezted a(z) ${page}. királyi pecsétet!`);
-    runningChapter = null; updateChapterButton();
-    if(allAnswered() && allSeals())finishGame(); else ids('nextTask').focus();
+    state.seals.push(page);state.seals.sort();
+    state.completed = allAnswered() && allSeals();
+    save();renderState();sound(790,.28);
+    ids('rewardTitle').textContent = `${page}. töredék megszerezve!`;
+    ids('rewardContinue').textContent = state.completed ? 'Eredmény megtekintése' : 'Tovább a következő fejezethez';
+    rewardDialog.showModal();
+  }
+  function closeReward() {
+    rewardDialog.close(); runningChapter = null; updateChapterButton();
+    if (allAnswered() && allSeals()) finishGame(); else ids('nextTask').focus();
   }
   function moveToPage(page) {
     if (!state.started || isModalOpen()) return;
@@ -336,6 +328,8 @@
     const percent = Math.round(n/total*100);
     ids('scoreNumber').textContent = `${n} / ${total}`;
     ids('scorePercent').textContent = `${percent}%`;
+    const grade = gradeFor(percent);
+    ids('scoreGrade').textContent = `${grade} – ${['','Elégtelen','Elégséges','Közepes','Jó','Jeles'][grade]}`;
     ids('resultSummary').textContent = state.mode === 'exam'
       ? 'A krónikáspróba véget ért. Most megnézheted, melyik válasz volt helyes.'
       : 'Helyreállítottad a három lapot. Nézd meg, hány királyi történetet ismertél fel elsőre!';
@@ -344,7 +338,7 @@
       state.code ? `Játékoskód: ${state.code}` : 'Játékoskód: nincs megadva',
       `Mód: ${state.mode === 'exam' ? 'Krónikáspróba' : 'Felfedező'}`,
       `Szint: ${{easy:'Kezdő',normal:'Haladó',hard:'Mester'}[state.level]}`,
-      `Pecsétek: ${state.seals.length}/3`
+      `Töredékek: ${state.seals.length}/3`
     ];
     entries.forEach(entry => { const el=document.createElement('span');el.textContent=entry;stats.append(el); });
     const table = document.createElement('table');
@@ -378,6 +372,7 @@
       ['Nehézség',{easy:'Kezdő',normal:'Haladó',hard:'Mester'}[state.level]],
       ['Helyes válaszok',correctCount(),DATA.questions.length],
       ['Százalék',`${Math.round(correctCount()/DATA.questions.length*100)}%`],
+      ['Osztályzat',gradeFor(Math.round(correctCount()/DATA.questions.length*100))],
       [],
       ['Sorszám','Krónikatöredék','Tanuló válasza','Helyes válasz','Pont'],
       ...resultRows().map(r => [r.no,r.title,r.given,r.correct,r.ok?1:0])
@@ -395,7 +390,7 @@
     try { localStorage.removeItem(KEY); } catch (_) { /* Nincs helyi tár. */ }
     Object.assign(state,{started:false,mode:'practice',level:'normal',code:'',answers:{},seals:[],x:125,y:534,activeId:null,auto:null,completed:false});
     loadedSave = null; runningChapter = null; clearTimeout(advanceTimer);
-    [resultDialog,questionDialog,helpDialog].forEach(d=>{if(d.open)d.close();});
+    [resultDialog,questionDialog,helpDialog,rewardDialog].forEach(d=>{if(d.open)d.close();});
     ids('resumeBox').hidden = true;
     ids('studentCode').value='';
     $('input[name="mode"][value="practice"]').checked=true;
@@ -420,6 +415,8 @@
     else { stage.focus({preventScroll:true});showToast('Indítsd el az aktuális fejezetet!'); }
   }
   function installEvents() {
+    ids('rewardContinue').addEventListener('click',closeReward);
+    rewardDialog.addEventListener('cancel',e=>{e.preventDefault();});
     ids('startBtn').addEventListener('click',()=>begin(false));
     ids('resumeBtn').addEventListener('click',()=>begin(true));
     ids('nextTask').addEventListener('click',startChapter);
