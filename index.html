@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30251e">
+  <meta name="description" content="Interaktív történelmi kaland Szent István, Szent László és Könyves Kálmán koráról – három nehézségi szinten, gyakorló és dolgozat móddal.">
+  <title>Krónikák útja – A három király</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="questions.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#gameMain">Ugrás a játékhoz</a>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Krónikák útja – A három király">
+        <span class="brand-mark" aria-hidden="true">✠</span>
+        <div><small>INTERAKTÍV TÖRTÉNELMI KALAND</small><h1>KRÓNIKÁK ÚTJA <span>· A három király</span></h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="mode-chip" id="modeLabel">A krónika még zárva</span>
+        <button class="icon-button" id="helpButton" type="button" aria-label="Játékszabályok megnyitása" title="Segítség">?</button>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Hangeffektek bekapcsolása" aria-pressed="false" title="Hang">♫</button>
+      </div>
+    </header>
+
+    <main id="gameMain">
+      <section class="mission-bar" aria-label="Küldetés állapota">
+        <div class="mission-heading"><span class="eyebrow">A KIRÁLYI LEVÉLTÁR</span><strong id="missionText">Találd meg az elveszett krónikalapokat!</strong></div>
+        <div class="progress-area"><span class="progress-text" id="progressText">0 / 18 töredék</span><div class="progress-track" role="progressbar" id="progressBar" aria-label="Összegyűjtött töredékek" aria-valuemin="0" aria-valuemax="18" aria-valuenow="0"><div id="progressFill"></div></div></div>
+        <div class="seal-display" aria-label="Három összegyűjthető pecsét">
+          <div class="seal" id="seal-1" title="A törvények lapjának pecsétje" aria-label="Első pecsét: még nincs meg"><span>⚖</span><small>I.</small></div>
+          <div class="seal" id="seal-2" title="A korona lapjának pecsétje" aria-label="Második pecsét: még nincs meg"><span>♛</span><small>II.</small></div>
+          <div class="seal" id="seal-3" title="Az emlékek lapjának pecsétje" aria-label="Harmadik pecsét: még nincs meg"><span>✦</span><small>III.</small></div>
+        </div>
+      </section>
+
+      <section class="game-shell" aria-label="Mozgatható középkori krónika">
+        <div class="game-topline"><span><span class="live-dot"></span> ÉLŐ KRÓNIKA</span><span id="locationName">I. LAP · TÖRVÉNYEK ÉS REND</span><span id="mapHint">Kattints egy töredékre, hogy odasétálj!</span></div>
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Játéktér. Nyilak vagy WASD: mozgás. E: töredék vizsgálata. Az állomásokra kattintva is odasétálhatsz.">
+          <div id="world" class="world">
+            <section class="folio folio-one" style="left:18px" aria-label="I. lap: Törvények és rend">
+              <div class="folio-corner tl">❧</div><div class="folio-corner tr">❧</div><div class="folio-corner bl">❧</div><div class="folio-corner br">❧</div>
+              <div class="folio-head"><span class="folio-num">FOLIUM I.</span><h2>Törvények <em>és rend</em></h2><p>A múlt szavai különös titkokat őriznek.</p></div>
+              <svg class="travel-lines" viewBox="0 0 650 710" aria-hidden="true"><path d="M110 535 Q45 385 152 230 T315 398 Q430 465 500 247 T326 570"/></svg>
+              <div class="landmark court" style="left:90px;top:365px" aria-hidden="true"><span>♜</span><small>Királyi udvar</small></div>
+              <div class="landmark books" style="left:452px;top:463px" aria-hidden="true"><span>▤</span><small>Régi törvények</small></div>
+              <div class="ornament" style="left:465px;top:352px" aria-hidden="true">✤</div>
+              <div class="page-footer">— AZ ELSŐ KRÓNIKALAP —</div>
+            </section>
+            <section class="folio folio-two" style="left:707px" aria-label="II. lap: Korona és egyház">
+              <div class="folio-corner tl">❧</div><div class="folio-corner tr">❧</div><div class="folio-corner bl">❧</div><div class="folio-corner br">❧</div>
+              <div class="folio-head"><span class="folio-num">FOLIUM II.</span><h2>Korona <em>és egyház</em></h2><p>Kinek a korában történt mindez?</p></div>
+              <svg class="travel-lines" viewBox="0 0 650 710" aria-hidden="true"><path d="M135 240 Q390 105 497 259 T309 407 Q202 481 341 567"/></svg>
+              <div class="landmark church" style="left:340px;top:310px" aria-hidden="true"><span>♱</span><small>Ősi templom</small></div>
+              <div class="landmark crown" style="left:83px;top:467px" aria-hidden="true"><span>♛</span><small>A korona</small></div>
+              <div class="ornament" style="left:495px;top:450px" aria-hidden="true">✤</div>
+              <div class="page-footer">— A MÁSODIK KRÓNIKALAP —</div>
+            </section>
+            <section class="folio folio-three" style="left:1396px" aria-label="III. lap: Hősök és emlékek">
+              <div class="folio-corner tl">❧</div><div class="folio-corner tr">❧</div><div class="folio-corner bl">❧</div><div class="folio-corner br">❧</div>
+              <div class="folio-head"><span class="folio-num">FOLIUM III.</span><h2>Hősök <em>és emlékek</em></h2><p>A legendák és a tudás nyomában.</p></div>
+              <svg class="travel-lines" viewBox="0 0 650 710" aria-hidden="true"><path d="M138 246 Q332 137 486 266 T304 415 Q151 473 357 574"/></svg>
+              <div class="landmark rider" style="left:90px;top:382px" aria-hidden="true"><span>♞</span><small>Régi legenda</small></div>
+              <div class="landmark quill" style="left:450px;top:480px" aria-hidden="true"><span>✒</span><small>Krónikaíró</small></div>
+              <div class="ornament" style="left:484px;top:358px" aria-hidden="true">✤</div>
+              <div class="page-footer">— A HARMADIK KRÓNIKALAP —</div>
+            </section>
+            <div class="book-spine spine-one" aria-hidden="true"></div><div class="book-spine spine-two" aria-hidden="true"></div>
+            <div id="stations" class="stations"></div>
+            <div id="hero" class="hero" aria-hidden="true">
+              <div class="hero-shadow"></div>
+              <div class="hero-body"><div class="hero-hat"></div><div class="hero-head"><span class="hero-eyes">• •</span></div><div class="hero-robe"><span>✦</span></div><div class="hero-feet">▌ ▐</div></div>
+              <div class="hero-tag">KRÓNIKÁS</div>
+            </div>
+          </div>
+          <div class="movement-note" id="movementNote" aria-live="polite">Keresd a fénylő, számozott töredékeket!</div>
+        </div>
+        <div class="game-controls">
+          <div class="chapters" role="group" aria-label="Krónikalap kiválasztása">
+            <button type="button" class="chapter-btn active" data-page="1">I. Törvények</button>
+            <button type="button" class="chapter-btn" data-page="2">II. Korona</button>
+            <button type="button" class="chapter-btn" data-page="3">III. Emlékek</button>
+          </div>
+          <div class="game-actions">
+            <button class="light-btn" id="nextTask" type="button">✦ Következő töredék</button>
+            <button class="light-btn subtle" id="newGame" type="button">↻ Új játék</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="below-game">
+        <div class="instruction"><span aria-hidden="true">⌨</span><div><strong>Irányítás</strong><p><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> vagy <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> – mozgás · <kbd>E</kbd> – vizsgálat. Érintőképernyőn koppints egy töredékre, vagy használd a nyilakat.</p></div></div>
+        <div class="dpad" aria-label="Érintőképernyős mozgásirányítás"><button data-move="up" aria-label="Fel">▲</button><div><button data-move="left" aria-label="Balra">◀</button><button data-move="down" aria-label="Le">▼</button><button data-move="right" aria-label="Jobbra">▶</button></div></div>
+      </section>
+    </main>
+    <footer>📜 <strong>KRÓNIKÁK ÚTJA</strong> · Offline is használható · Az eredmények kizárólag ezen a készüléken tárolódnak · Történelmi tanulójáték</footer>
+  </div>
+
+  <dialog id="startDialog" class="intro-dialog" aria-labelledby="introTitle">
+    <div class="intro-inner"><div class="intro-emblem" aria-hidden="true">✠</div><span class="eyebrow">A KIRÁLYI LEVÉLTÁR TITKA</span><h2 id="introTitle">Krónikák útja<br><em>A három király</em></h2>
+      <p class="intro-story">A királyi levéltárban összekeveredtek a régi krónika lapjai. Te vagy az ifjú krónikás, akire a feladat vár: <strong>találd meg a 18 elveszett töredéket, és döntsd el, melyik királyhoz tartoznak!</strong></p>
+      <div id="resumeBox" class="resume-box" hidden><p>Megőrzött krónikát találtunk ezen az eszközön.</p><button id="resumeBtn" type="button" class="primary-btn">▶ Korábbi játék folytatása</button></div>
+      <fieldset class="option-set"><legend>Játékmód</legend><div class="choice-grid" role="radiogroup" aria-label="Játékmód"><label class="choice-card"><input type="radio" name="mode" value="practice" checked><span><strong>✦ Felfedező</strong><small>Visszajelzés és magyarázat minden feladat után.</small></span></label><label class="choice-card"><input type="radio" name="mode" value="exam"><span><strong>⚔ Krónikáspróba</strong><small>Dolgozat: egyszeri válasz, eredmény a végén.</small></span></label></div></fieldset>
+      <fieldset class="option-set"><legend>Nehézségi szint</legend><div class="level-grid" role="radiogroup" aria-label="Nehézségi szint"><label><input type="radio" name="level" value="easy"><span>Kezdő <small>2 választás</small></span></label><label><input type="radio" name="level" value="normal" checked><span>Haladó <small>3 választás</small></span></label><label><input type="radio" name="level" value="hard"><span>Mester <small>Összetettebb szöveg</small></span></label></div></fieldset>
+      <label class="code-label" for="studentCode">Játékos kódja <span>(nem kötelező; név helyett pl. A07)</span></label><input class="code-input" id="studentCode" type="text" maxlength="12" pattern="[A-Za-z0-9-]*" inputmode="text" placeholder="Pl. A07" autocomplete="off">
+      <button class="primary-btn start-btn" id="startBtn" type="button">A KRÓNIKA MEGNYITÁSA <span aria-hidden="true">→</span></button>
+      <p class="privacy-note">Nincs időkorlát. Nem kell regisztrálni, és a játék nem küld adatot szerverre.</p>
+    </div>
+  </dialog>
+
+  <dialog id="questionDialog" class="question-dialog" aria-labelledby="questionTitle">
+    <div class="question-inner"><div class="modal-heading"><span id="questionFolio">ELVESZETT KRÓNIKATÖREDÉK</span><span id="questionCount">01 / 18</span></div><div class="question-symbol" aria-hidden="true">❦</div><h2 id="questionTitle">Kihez tartozik ez a történet?</h2><p class="question-prompt" id="questionPrompt"></p>
+      <div class="question-divider" aria-hidden="true">✦</div><div id="answerChoices" class="answers" role="group" aria-label="Válaszlehetőségek"></div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div class="question-bottom"><button id="readQuestion" type="button" class="light-btn" title="Feladat felolvasása">🔊 Felolvasás</button><button id="closeQuestion" type="button" class="light-btn subtle">Vissza a térképre</button><button id="continueQuestion" type="button" class="primary-btn" hidden>Tovább →</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="resultDialog" class="result-dialog" aria-labelledby="resultTitle">
+    <div class="result-inner"><div class="result-sparkle" aria-hidden="true">✦ ❦ ✦</div><span class="eyebrow">A KRÓNIKA BETELJESEDETT</span><h2 id="resultTitle">A három pecsét hazatért!</h2><p id="resultSummary"></p>
+      <div class="result-score"><strong id="scoreNumber">0 / 18</strong><span id="scorePercent">0%</span><small>HELYES MEGOLDÁS</small></div><div class="result-stats" id="resultStats"></div>
+      <h3>Krónikásnapló · feladatonkénti eredmény</h3><div id="resultTable" class="result-table-wrap"></div><p class="grade-note">A dolgozat eredménye ellenőrizhető. Az osztályzatot a pedagógus az alkalmazott értékelési szabályok alapján állapítja meg.</p>
+      <div class="result-actions"><button id="saveCsv" class="primary-btn" type="button">↓ Eredmény mentése (CSV)</button><button id="printResult" class="light-btn" type="button">⎙ Nyomtatás</button><button id="againBtn" class="light-btn subtle" type="button">↻ Új játék</button></div>
+      <p class="privacy-note">A CSV-t csak akkor tölti le a böngésző, ha a gombra kattintasz.</p>
+    </div>
+  </dialog>
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="help-inner"><h2 id="helpTitle">A krónikás útmutatója</h2><p><strong>Cél:</strong> járd be a három krónikalapot, vizsgálj meg 18 számozott töredéket, és válaszd ki, hogy Szent István, Szent László vagy Könyves Kálmán korához kötődnek!</p><p><strong>Felfedező mód:</strong> minden válasz után magyarázatot kapsz. <strong>Krónikáspróba:</strong> a döntésedet a játék rögzíti, és csak a végén látod a helyes válaszokat.</p><p><strong>Mozgás:</strong> nyilak / WASD, E a közeli töredékhez; az állomásra kattintva a krónikás automatikusan odasétál. A <em>Következő töredék</em> gomb segít, ha elakadtál.</p><p><strong>Mentés:</strong> az előrehaladás helyben, ezen a böngészőn tárolódik. A kész krónika eredménye CSV-ként exportálható. Nincs időkorlát.</p><button id="closeHelp" type="button" class="primary-btn">Értettem!</button></div></dialog>
+</body>
+</html>
