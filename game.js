@@ -30,6 +30,25 @@
   let audioContext = null;
   let toastTimer = 0;
   let loadedSave = null;
+  let runningChapter = null;
+  let advanceTimer = 0;
+  const pendingChapter = () => [1,2,3].find(page => !state.seals.includes(page));
+  function updateChapterButton() {
+    const page = pendingChapter();
+    const b = ids("nextTask");
+    b.disabled = !state.started || runningChapter !== null;
+    b.textContent = page ? (runningChapter ? "A krónikás úton van…" : `${page}. fejezet indítása ▶`) : "Eredmény megtekintése ▶";
+  }
+  function advanceChapter() {
+    if (!runningChapter || !state.started || isModalOpen()) return;
+    const q = DATA.questions.find(q => q.page === runningChapter && !isDone(q));
+    if (q) goToStation(q.id); else goToSeal(runningChapter);
+  }
+  function startChapter() {
+    if (!state.started || runningChapter || isModalOpen()) return;
+    if (!pendingChapter()) { showResult(); return; }
+    runningChapter = pendingChapter(); updateChapterButton(); advanceChapter();
+  }
 
   function save() {
     try {
@@ -73,7 +92,7 @@
     const note = ids('movementNote');
     note.textContent = message;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { note.textContent = 'Keresd a fénylő, számozott töredékeket!'; }, 3000);
+    toastTimer = setTimeout(() => { note.textContent = runningChapter ? 'A krónikás automatikusan halad.' : 'Indítsd el a következő fejezetet!'; }, 3000);
   }
   function sound(frequency = 440, duration = .16) {
     if (state.muted) return;
@@ -107,7 +126,7 @@
       const disc = document.createElement('span'); disc.className = 'station-disc'; disc.textContent = '✦';
       const name = document.createElement('span'); name.className = 'station-title'; name.textContent = `${index+1}. ${q.title}`;
       button.append(glow,disc,name);
-      button.addEventListener('click', () => goToStation(q.id));
+      button.disabled = true;
       stationContainer.append(button);
     });
     sealSpots.forEach(item => {
@@ -115,7 +134,7 @@
       button.style.left=`${item.x}px`;button.style.top=`${item.y}px`;button.dataset.seal=String(item.page);
       button.setAttribute('aria-label',`${item.page}. királyi pecsét összegyűjtése`);
       button.innerHTML='<span class="seal-station-disc">✠</span><span class="seal-station-label">KIRÁLYI PECSÉT</span>';
-      button.addEventListener('click',()=>goToSeal(item.page));
+      button.disabled = true;
       stationContainer.append(button);
     });
   }
@@ -128,7 +147,7 @@
     const modeName = state.mode === 'exam' ? '⚔ Krónikáspróba' : '✦ Felfedező mód';
     const lvl = { easy:'Kezdő',normal:'Haladó',hard:'Mester' }[state.level];
     ids('modeLabel').textContent = state.started ? `${modeName} · ${lvl}` : 'A krónika még zárva';
-    ids('missionText').textContent = allAnswered() ? (allSeals()?'A három királyi pecsét is a helyén van!':'Mind a 18 töredék a helyén van. Gyűjtsd össze a pecséteket!') : 'Állítsd helyre a három király krónikáját!';
+    ids('missionText').textContent = allAnswered() ? (allSeals()?'A három királyi pecsét is a helyén van!':'Mind a 18 töredék a helyén van. A krónikás összegyűjti a pecséteket!') : 'Állítsd helyre a három király krónikáját!';
     DATA.questions.forEach(q => {
       const node = $(`.station[data-qid="${q.id}"]`);
       node.classList.toggle('done',isDone(q));
@@ -144,7 +163,7 @@
       s.classList.toggle('acquired',collected);
       s.setAttribute('aria-label',`${page}. pecsét: ${collected?'megszerezve':'még nincs meg'}`);
     });
-    updateLocation();
+    updateLocation(); updateChapterButton();
   }
   function updateLocation() {
     const page = currentPage();
@@ -173,7 +192,7 @@
     if (!q) return;
     if (isDone(q)) { showToast('Ezt a töredéket már helyreállítottad.'); return; }
     const near = Math.hypot(q.x-state.x,q.y-state.y) < 105;
-    if (near) { openQuestion(q); return; }
+    if (near && Math.hypot(q.x+70-state.x,q.y+64-state.y)<5) { openQuestion(q); return; }
     state.auto = { x:clamp(q.x+70,60,WORLD_W-60), y:clamp(q.y+64,145,WORLD_H-80), id:q.id };
     showToast('A krónikás útnak indult a kiválasztott töredékhez…');
   }
@@ -189,7 +208,8 @@
     if(state.seals.includes(page) || answeredForPage(page)!==questionsPerPage(page))return;
     state.seals.push(page);state.seals.sort();save();renderState();sound(790,.28);
     showToast(`✠ Megszerezted a(z) ${page}. királyi pecsétet!`);
-    if(allAnswered() && allSeals())finishGame();
+    runningChapter = null; updateChapterButton();
+    if(allAnswered() && allSeals())finishGame(); else ids('nextTask').focus();
   }
   function moveToPage(page) {
     if (!state.started || isModalOpen()) return;
@@ -252,7 +272,7 @@
     ids('feedback').hidden = true;
     ids('feedback').className = 'feedback';
     ids('feedback').textContent = '';
-    ids('closeQuestion').hidden = false;
+    ids('closeQuestion').hidden = true;
     ids('continueQuestion').hidden = true;
     const answers = ids('answerChoices'); answers.replaceChildren();
     optionsFor(q,state.level).forEach((king,index) => {
@@ -292,17 +312,15 @@
     }
     ids('closeQuestion').hidden = true;
     ids('continueQuestion').hidden = false;
-    ids('continueQuestion').textContent = allAnswered() ? 'A krónika lezárása →' : 'Vissza a krónikához →';
-    ids('continueQuestion').focus();
+    ids('continueQuestion').hidden = true;
+    advanceTimer = setTimeout(leaveQuestion, state.mode === 'practice' ? 4200 : 1000);
     sound(success && state.mode === 'practice' ? 660 : 460,.15);
   }
   function leaveQuestion() {
     try { window.speechSynthesis?.cancel(); } catch (_) { /* Nem támogatott. */ }
     if (questionDialog.open) questionDialog.close();
-    const done = allAnswered();
-    state.activeId = null;
-    if (done && allSeals()) finishGame();
-    else { stage.focus({preventScroll:true}); showToast(done?'A töredékek készen vannak! Vedd fel a fénylő királyi pecséteket.':'Keress egy következő krónikatöredéket!'); }
+    clearTimeout(advanceTimer); state.activeId = null;
+    advanceChapter();
   }
   function finishGame() {
     if (!allAnswered() || !allSeals()) return;
@@ -376,7 +394,7 @@
     if (state.started && !window.confirm('Új krónikát kezdesz? A mostani eredmények és az előrehaladás törlődnek ezen az eszközön.')) return;
     try { localStorage.removeItem(KEY); } catch (_) { /* Nincs helyi tár. */ }
     Object.assign(state,{started:false,mode:'practice',level:'normal',code:'',answers:{},seals:[],x:125,y:534,activeId:null,auto:null,completed:false});
-    loadedSave = null;
+    loadedSave = null; runningChapter = null; clearTimeout(advanceTimer);
     [resultDialog,questionDialog,helpDialog].forEach(d=>{if(d.open)d.close();});
     ids('resumeBox').hidden = true;
     ids('studentCode').value='';
@@ -386,6 +404,7 @@
     startDialog.showModal();
   }
   function begin(saved=false) {
+    runningChapter = null; clearTimeout(advanceTimer);
     if (saved && loadedSave) {
       Object.assign(state,loadedSave,{started:true,activeId:null,auto:null});
     } else {
@@ -398,13 +417,12 @@
     if (startDialog.open) startDialog.close();
     renderState();moveHero();save();
     if (state.completed) showResult();
-    else { stage.focus({preventScroll:true});showToast('A kaland elkezdődött! Keress egy krónikatöredéket.'); }
+    else { stage.focus({preventScroll:true});showToast('Indítsd el az aktuális fejezetet!'); }
   }
   function installEvents() {
     ids('startBtn').addEventListener('click',()=>begin(false));
     ids('resumeBtn').addEventListener('click',()=>begin(true));
-    ids('nextTask').addEventListener('click',()=>{ if (!state.started) return;const q=nextUnanswered();
-      if(q)goToStation(q.id);else {const p=[1,2,3].find(p=>!state.seals.includes(p));if(p)goToSeal(p);else showResult();} });
+    ids('nextTask').addEventListener('click',startChapter);
     ids('newGame').addEventListener('click',clearAndReopen);
     ids('againBtn').addEventListener('click',clearAndReopen);
     ids('closeQuestion').addEventListener('click',leaveQuestion);
@@ -412,7 +430,7 @@
     ids('saveCsv').addEventListener('click',downloadCsv);
     ids('printResult').addEventListener('click',()=>window.print());
     ids('helpButton').addEventListener('click',()=>{if(isModalOpen())return;helpDialog.showModal();});
-    ids('closeHelp').addEventListener('click',()=>helpDialog.close());
+    ids('closeHelp').addEventListener('click',()=>{helpDialog.close(); if(runningChapter && !state.auto && !state.activeId) advanceChapter();});
     ids('soundButton').addEventListener('click',()=>{
       state.muted = !state.muted;
       ids('soundButton').setAttribute('aria-pressed',String(!state.muted));
@@ -425,30 +443,6 @@
         const utterance = new SpeechSynthesisUtterance(`${ids('questionTitle').textContent}. ${ids('questionPrompt').textContent}. Válaszlehetőségek: ${$$('.answer-btn',ids('answerChoices')).map(b=>b.innerText).join('. ')}`);
         utterance.lang='hu-HU';utterance.rate=.87;window.speechSynthesis.speak(utterance);
       } catch (_) { showToast('A felolvasás most nem érhető el.'); }
-    });
-    $$('[data-page]').forEach(button=>button.addEventListener('click',()=>moveToPage(Number(button.dataset.page))));
-    window.addEventListener('keydown',event=>{
-      if (isModalOpen() || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
-      const k=event.key.toLowerCase();
-      if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)) {
-        // A fókuszált gombok szóköz/Enter viselkedését nem módosítjuk.
-        held.add(k);event.preventDefault();
-      } else if (k==='e') {
-        const near=nearQuestion();
-        if (near?.d <= 105) openQuestion(near.q);
-        else showToast('Lépj közelebb egy világító töredékhez!');
-      }
-    });
-    window.addEventListener('keyup',event=>held.delete(event.key.toLowerCase()));
-    window.addEventListener('blur',()=>held.clear());
-    $$('.dpad button').forEach(button=>{
-      const direction=button.dataset.move;
-      const release=()=>held.delete(direction);
-      button.addEventListener('pointerdown',event=>{if(!isModalOpen()){event.preventDefault();state.auto=null;held.add(direction);button.setPointerCapture(event.pointerId);}});
-      button.addEventListener('pointerup',release);
-      button.addEventListener('pointercancel',release);
-      button.addEventListener('lostpointercapture',release);
     });
     questionDialog.addEventListener('cancel',e=>{ e.preventDefault(); });
     resultDialog.addEventListener('cancel',e=>{e.preventDefault();});

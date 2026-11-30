@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#30251e">
   <meta name="description" content="Interaktív történelmi kaland Szent István, Szent László és Könyves Kálmán koráról – három nehézségi szinten, gyakorló és dolgozat móddal.">
   <title>Krónikák útja – A három király</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="questions.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
+  <script src="questions.js?v=1.2.0" defer></script>
+  <script src="game.js?v=1.2.0" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#gameMain">Ugrás a játékhoz</a>
@@ -37,8 +37,8 @@
       </section>
 
       <section class="game-shell" aria-label="Mozgatható középkori krónika">
-        <div class="game-topline"><span><span class="live-dot"></span> ÉLŐ KRÓNIKA</span><span id="locationName">I. LAP · TÖRVÉNYEK ÉS REND</span><span id="mapHint">Kattints egy töredékre, hogy odasétálj!</span></div>
-        <div id="viewport" class="viewport" tabindex="0" aria-label="Játéktér. Nyilak vagy WASD: mozgás. E: töredék vizsgálata. Az állomásokra kattintva is odasétálhatsz.">
+        <div class="game-topline"><span><span class="live-dot"></span> ÉLŐ KRÓNIKA</span><span id="locationName">I. LAP · TÖRVÉNYEK ÉS REND</span><span id="mapHint">A krónikás magától halad.</span></div>
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Játéktér. A krónikás automatikusan halad.">
           <div id="world" class="world">
             <section class="folio folio-one" style="left:18px" aria-label="I. lap: Törvények és rend">
               <div class="folio-corner tl">❧</div><div class="folio-corner tr">❧</div><div class="folio-corner bl">❧</div><div class="folio-corner br">❧</div>
@@ -75,24 +75,23 @@
               <div class="hero-tag">KRÓNIKÁS</div>
             </div>
           </div>
-          <div class="movement-note" id="movementNote" aria-live="polite">Keresd a fénylő, számozott töredékeket!</div>
+          <div class="movement-note" id="movementNote" aria-live="polite">Indítsd el a következő fejezetet!</div>
         </div>
         <div class="game-controls">
-          <div class="chapters" role="group" aria-label="Krónikalap kiválasztása">
-            <button type="button" class="chapter-btn active" data-page="1">I. Törvények</button>
-            <button type="button" class="chapter-btn" data-page="2">II. Korona</button>
-            <button type="button" class="chapter-btn" data-page="3">III. Emlékek</button>
+          <div class="chapters" role="group" aria-label="Krónikalapok">
+            <span class="chapter-btn active" data-page="1">I. Törvények</span>
+            <span class="chapter-btn" data-page="2">II. Korona</span>
+            <span class="chapter-btn" data-page="3">III. Emlékek</span>
           </div>
           <div class="game-actions">
-            <button class="light-btn" id="nextTask" type="button">✦ Következő töredék</button>
+            <button class="primary-btn" id="nextTask" type="button">1. fejezet indítása ▶</button>
             <button class="light-btn subtle" id="newGame" type="button">↻ Új játék</button>
           </div>
         </div>
       </section>
 
       <section class="below-game">
-        <div class="instruction"><span aria-hidden="true">⌨</span><div><strong>Irányítás</strong><p><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> vagy <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> – mozgás · <kbd>E</kbd> – vizsgálat. Érintőképernyőn koppints egy töredékre, vagy használd a nyilakat.</p></div></div>
-        <div class="dpad" aria-label="Érintőképernyős mozgásirányítás"><button data-move="up" aria-label="Fel">▲</button><div><button data-move="left" aria-label="Balra">◀</button><button data-move="down" aria-label="Le">▼</button><button data-move="right" aria-label="Jobbra">▶</button></div></div>
+        <div class="instruction"><span aria-hidden="true">📜</span><div><strong>Automatikus kaland</strong><p>Indítsd el a fejezetet, majd válaszolj a kérdésekre. A krónikás magától megy tovább és gyűjti a pecséteket.</p></div></div>
       </section>
     </main>
     <footer>📜 <strong>KRÓNIKÁK ÚTJA</strong> · Offline is használható · Az eredmények kizárólag ezen a készüléken tárolódnak · Történelmi tanulójáték</footer>
@@ -126,6 +125,6 @@
       <p class="privacy-note">A CSV-t csak akkor tölti le a böngésző, ha a gombra kattintasz.</p>
     </div>
   </dialog>
-  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="help-inner"><h2 id="helpTitle">A krónikás útmutatója</h2><p><strong>Cél:</strong> járd be a három krónikalapot, vizsgálj meg 18 számozott töredéket, és válaszd ki, hogy Szent István, Szent László vagy Könyves Kálmán korához kötődnek!</p><p><strong>Felfedező mód:</strong> minden válasz után magyarázatot kapsz. <strong>Krónikáspróba:</strong> a döntésedet a játék rögzíti, és csak a végén látod a helyes válaszokat.</p><p><strong>Mozgás:</strong> nyilak / WASD, E a közeli töredékhez; az állomásra kattintva a krónikás automatikusan odasétál. A <em>Következő töredék</em> gomb segít, ha elakadtál.</p><p><strong>Mentés:</strong> az előrehaladás helyben, ezen a böngészőn tárolódik. A kész krónika eredménye CSV-ként exportálható. Nincs időkorlát.</p><button id="closeHelp" type="button" class="primary-btn">Értettem!</button></div></dialog>
+  <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><div class="help-inner"><h2 id="helpTitle">A krónikás útmutatója</h2><p><strong>Cél:</strong> járd be a három krónikalapot, vizsgálj meg 18 számozott töredéket, és válaszd ki, hogy Szent István, Szent László vagy Könyves Kálmán korához kötődnek!</p><p><strong>Felfedező mód:</strong> minden válasz után magyarázatot kapsz. <strong>Krónikáspróba:</strong> a döntésedet a játék rögzíti, és csak a végén látod a helyes válaszokat.</p><p><strong>Haladás:</strong> indítsd el a fejezetet. A krónikás automatikusan odasétál a feladatokhoz, és a válasz után továbbindul. A pecséteket is magától gyűjti össze.</p><p><strong>Mentés:</strong> az előrehaladás helyben, ezen a böngészőn tárolódik. A kész krónika eredménye CSV-ként exportálható. Nincs időkorlát.</p><button id="closeHelp" type="button" class="primary-btn">Értettem!</button></div></dialog>
 </body>
 </html>
